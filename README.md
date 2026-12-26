@@ -1,5 +1,7 @@
 # Seguro de Vida API | Python + Playwright + Pytest
 
+[![CI](https://github.com/Demetrios10/seguro-vida-api-tests/actions/workflows/ci.yml/badge.svg)](https://github.com/Demetrios10/seguro-vida-api-tests/actions/workflows/ci.yml)
+
 Laboratório independente de **automação de testes de API REST**, com uma aplicação local FastAPI para praticar regras de negócio, análise de limites, tabelas de decisão e contratos HTTP. Não representa API, processos ou critérios de seguradora real. Todos os dados são sintéticos; não há integração externa, autenticação real nem persistência de dados. **Não utilize em produção.**
 
 ## Tecnologias
@@ -40,7 +42,7 @@ python -m ruff format --check .
 python -m pytest --junitxml=reports/junit.xml --html=reports/report.html --self-contained-html
 ```
 
-Abra `reports/report.html` para ver os cenários executados. O arquivo `reports/junit.xml` serve para integração com ferramentas de CI. O workflow incluído roda a mesma sequência e disponibiliza esses artefatos. A execução remota depende de subir o projeto em um repositório com Actions habilitado.
+Abra `reports/report.html` para ver os cenários executados. O arquivo `reports/junit.xml` serve para integração com ferramentas de CI. O workflow incluído roda a mesma sequência e disponibiliza esses artefatos. O projeto está publicado no GitHub e a [execução de 23/12/2026](https://github.com/Demetrios10/seguro-vida-api-tests/actions/runs/51225942678) aprovou 36 cenários, lint e formatação. Consulte o [relatório de evidências](evidencias/README.md) para a execução inicial e a aba Actions para resultados recentes. Os artefatos são temporários.
 
 ### Testar a API manualmente
 
