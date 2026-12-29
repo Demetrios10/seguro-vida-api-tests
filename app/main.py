@@ -1,7 +1,7 @@
 from threading import Lock
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Response, status
 
 from app.modelos import AtualizacaoCadastro, Proposta, PropostaEntrada
 from app.regras import Status, classificar
@@ -15,14 +15,14 @@ def criar_app() -> FastAPI:
     def localizar(proposta_id: UUID) -> Proposta:
         proposta = propostas.get(proposta_id)
         if proposta is None:
-            raise HTTPException(status_code=404, detail="Proposta não encontrada")
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposta não encontrada")
         return proposta
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    @app.post("/propostas", status_code=201, response_model=Proposta)
+    @app.post("/propostas", status_code=status.HTTP_201_CREATED, response_model=Proposta)
     def criar_proposta(dados: PropostaEntrada, response: Response) -> Proposta:
         proposta = Proposta(
             id=uuid4(),
@@ -44,25 +44,25 @@ def criar_app() -> FastAPI:
         with lock:
             atual = localizar(proposta_id)
             if atual.status != Status.PENDENCIA:
-                raise HTTPException(status_code=409, detail="Cadastro não está pendente")
+                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cadastro não está pendente")
             campos = {
                 "cadastro_completo": dados.cadastro_completo,
                 "status": classificar(atual.idade, atual.capital_centavos, dados.cadastro_completo),
             }
-            nova = atual.model_copy(update=campos)
-            propostas[proposta_id] = nova
-            return nova
+            proposta_atualizada = atual.model_copy(update=campos)
+            propostas[proposta_id] = proposta_atualizada
+            return proposta_atualizada
 
-    @app.delete("/propostas/{proposta_id}", status_code=204)
+    @app.delete("/propostas/{proposta_id}", status_code=status.HTTP_204_NO_CONTENT)
     def excluir_proposta(proposta_id: UUID) -> Response:
         with lock:
             proposta = localizar(proposta_id)
             if proposta.status == Status.APROVADA:
                 raise HTTPException(
-                    status_code=409, detail="Proposta aprovada não pode ser excluída"
+                    status_code=status.HTTP_409_CONFLICT, detail="Proposta aprovada não pode ser excluída"
                 )
             del propostas[proposta_id]
-        return Response(status_code=204)
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return app
 
