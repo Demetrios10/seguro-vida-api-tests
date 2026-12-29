@@ -15,7 +15,9 @@ def criar_app() -> FastAPI:
     def localizar(proposta_id: UUID) -> Proposta:
         proposta = propostas.get(proposta_id)
         if proposta is None:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Proposta não encontrada")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Proposta não encontrada"
+            )
         return proposta
 
     @app.get("/health")
@@ -44,7 +46,9 @@ def criar_app() -> FastAPI:
         with lock:
             atual = localizar(proposta_id)
             if atual.status != Status.PENDENCIA:
-                raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Cadastro não está pendente")
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT, detail="Cadastro não está pendente"
+                )
             campos = {
                 "cadastro_completo": dados.cadastro_completo,
                 "status": classificar(atual.idade, atual.capital_centavos, dados.cadastro_completo),
@@ -59,7 +63,8 @@ def criar_app() -> FastAPI:
             proposta = localizar(proposta_id)
             if proposta.status == Status.APROVADA:
                 raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT, detail="Proposta aprovada não pode ser excluída"
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="Proposta aprovada não pode ser excluída",
                 )
             del propostas[proposta_id]
         return Response(status_code=status.HTTP_204_NO_CONTENT)
