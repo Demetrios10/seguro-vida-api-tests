@@ -92,3 +92,5 @@ docs/
 ```
 
 A suíte é de regressão funcional da API simulada, não um teste de segurança, desempenho ou integração com ambientes reais. A cobertura relatada é por cenário executado, não percentual de cobertura de código.
+
+[Guia de manutenção e qualidade](docs/GUIA-MANUTENCAO.md) — arquitetura, comandos de verificação e checklist de revisão.
